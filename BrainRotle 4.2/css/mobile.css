@@ -1,0 +1,81 @@
+/* =============================================================================
+   BrainRotle — mobile.css
+   Responsive breakpoints. The 3-column layout collapses to a single stacked
+   column with the board first, then stats/achievements/feed, then the brain
+   + rules tucked below. Tiles and keyboard keys shrink to fit small screens.
+   ============================================================================= */
+
+/* -----------------------------------------------------------------------
+   Tablet (≤1080px): narrower side columns
+   ----------------------------------------------------------------------- */
+@media (max-width: 1080px) {
+  .layout {
+    grid-template-columns: 280px minmax(0, 1fr) 260px;
+    gap: 14px;
+    padding: 4px 16px 32px;
+  }
+  .tile { width: 52px; height: 52px; font-size: 22px; }
+}
+
+/* -----------------------------------------------------------------------
+   Small tablet / large phone (≤880px): stack into a single column
+   ----------------------------------------------------------------------- */
+@media (max-width: 880px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+    padding: 4px 14px 32px;
+  }
+  .panel-left { order: 2; }
+  .panel-center { order: 1; }
+  .panel-right { order: 3; }
+
+  .brain-stage { min-height: 260px; }
+  .brain-mascot { width: 230px; height: 213px; }
+
+  .stats-grid { grid-template-columns: repeat(3, 1fr); }
+  .achievements-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* -----------------------------------------------------------------------
+   Phone (≤540px)
+   ----------------------------------------------------------------------- */
+@media (max-width: 540px) {
+  .topbar { padding: 12px 14px; flex-wrap: wrap; }
+  .brand-title { font-size: 20px; }
+  .mode-tab { padding: 8px 11px; font-size: 11px; }
+  .mode-tab-icon { display: none; }
+
+  .tile { width: 15vw; height: 15vw; max-width: 52px; max-height: 52px; font-size: 20px; border-width: 2px; }
+  .board-row { gap: 5px; }
+  .board { gap: 5px; }
+
+  .kb-key { height: 46px; font-size: 12px; }
+  .kb-key--wide { max-width: 54px; font-size: 9px; }
+
+  .achievements-grid { grid-template-columns: repeat(3, 1fr); }
+  .stats-grid { grid-template-columns: repeat(3, 1fr); }
+
+  .end-card, .rules-modal-card { max-width: 92vw; padding: 18px; }
+  .achievement-popup { left: 14px; right: 14px; max-width: none; top: 14px; }
+
+  .glass-card { padding: 12px 14px; }
+}
+
+/* -----------------------------------------------------------------------
+   Very small phones (≤360px)
+   ----------------------------------------------------------------------- */
+@media (max-width: 360px) {
+  .tile { font-size: 17px; }
+  .kb-key { height: 42px; }
+}
+
+/* -----------------------------------------------------------------------
+   Landscape phones: shrink vertical rhythm so the keyboard stays visible
+   ----------------------------------------------------------------------- */
+@media (max-height: 480px) and (orientation: landscape) {
+  .brain-stage { min-height: 100px; }
+  .brain-mascot { width: 100px; height: 96px; }
+  .tile { width: 40px; height: 40px; font-size: 16px; }
+  .kb-key { height: 38px; }
+}

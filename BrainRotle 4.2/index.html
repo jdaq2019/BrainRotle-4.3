@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>BrainRotle — Guess the Brain Rot Word</title>
+<meta name="description" content="A neon cyberpunk Wordle-style word game built entirely out of internet brain rot slang. Daily and infinite modes, achievements, and a very unwell brain mascot." />
+<meta name="theme-color" content="#05060a" />
+<link rel="icon" type="image/svg+xml" href="images/logo.svg" />
+<link rel="apple-touch-icon" href="images/logo.svg" />
+<link rel="manifest" href="manifest.json" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/animations.css" />
+<link rel="stylesheet" href="css/mobile.css" />
+</head>
+<body>
+
+<div id="appRoot" class="app">
+  <div class="crt-overlay" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--a" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--b" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--c" aria-hidden="true"></div>
+  <div id="screenFlash" class="screen-flash" aria-hidden="true"></div>
+  <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+
+  <!-- ============================= HEADER ============================= -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="images/logo.svg" class="brand-logo" alt="" aria-hidden="true" width="36" height="36" />
+      <h1 class="brand-title">BRAIN<span class="brand-title-accent">ROTLE</span></h1>
+    </div>
+
+    <div class="mode-tabs" role="tablist" aria-label="Game mode">
+      <button id="tabDaily" class="mode-tab" role="tab" aria-selected="true">
+        <span class="mode-tab-icon">📅</span> DAILY
+        <span id="puzzleNumber" class="mode-tab-badge">#1</span>
+      </button>
+      <button id="tabInfinite" class="mode-tab" role="tab" aria-selected="false">
+        <span class="mode-tab-icon">♾️</span> INFINITE
+      </button>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="rulesBtn" class="icon-btn" aria-label="How to play" title="How to play">❓</button>
+      <button id="muteBtn" class="icon-btn" aria-label="Mute sound" title="Toggle sound">🔊</button>
+    </div>
+  </header>
+
+  <!-- ============================= LAYOUT ============================= -->
+  <main class="layout">
+
+    <!-- ---------- LEFT PANEL ---------- -->
+    <aside class="panel panel-left">
+      <div class="glass-card brain-stage">
+        <div id="brainMascot" class="brain-mascot brain--idle" data-state="idle">
+          <!-- Green aura glow sits behind the illustrated brain and pulses with the game state. -->
+          <div class="brain-aura-wrap">
+            <svg class="brain-aura-svg" viewBox="0 0 280 280" aria-hidden="true">
+              <defs>
+                <radialGradient id="auraGradientRef" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#39ff6a" stop-opacity="0.5" />
+                  <stop offset="100%" stop-color="#39ff6a" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <circle class="brain-aura" cx="140" cy="140" r="125" fill="url(#auraGradientRef)"></circle>
+            </svg>
+          </div>
+
+          <!-- The illustrated brain mascot (uploaded artwork). The wrapper is what
+               the animation states (float, twitch, excited/sad/victory) transform. -->
+          <div class="brain-art-wrap">
+            <img class="brain-art" src="images/brain.png" alt="A rotting brain mascot with tired eyes, bandages, dripping slime, and a TOUCH GRASS sign" />
+            <!-- Blink overlay: a dark bar that sweeps down over the eyes to fake a blink,
+                 since the eyes are baked into the flat artwork. -->
+            <div class="blink-overlay" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card meter-card">
+        <div class="meter-label-row">
+          <span class="card-title card-title--tight">BRAIN ROT METER</span>
+          <span id="meterPercent" class="meter-pct">0%</span>
+        </div>
+        <div class="meter-track"><div id="meterFill" class="meter-fill"></div></div>
+        <div id="rankLabel" class="meter-rank">LEVEL 1: NORMIE</div>
+      </div>
+
+      <div class="glass-card rules-card">
+        <h2 class="card-title">HOW TO PLAY</h2>
+        <p class="rules-copy">Guess the 5-letter brain rot word.<br />You get 6 tries.</p>
+        <ul class="rules-list">
+          <li><span class="legend-swatch legend-swatch--correct"></span> Right letter, right spot</li>
+          <li><span class="legend-swatch legend-swatch--present"></span> Right letter, wrong spot</li>
+          <li><span class="legend-swatch legend-swatch--absent"></span> Not in the word</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- ---------- CENTER PANEL ---------- -->
+    <section class="panel panel-center">
+      <div id="messageBanner" class="message-banner" role="status"></div>
+      <div id="board" class="board" aria-live="polite" aria-label="Guess board"></div>
+      <div id="keyboard" class="keyboard" role="group" aria-label="On-screen keyboard"></div>
+      <button id="newInfiniteBtn" class="ghost-btn ghost-btn--center">🎲 New Infinite Word</button>
+    </section>
+
+    <!-- ---------- RIGHT PANEL ---------- -->
+    <aside class="panel panel-right">
+      <div class="glass-card streak-card">
+        <div class="streak-flame">🔥</div>
+        <div>
+          <div id="streakCount" class="streak-number">0</div>
+          <div class="streak-label">STREAK — KEEP COOKING</div>
+        </div>
+      </div>
+
+      <div class="glass-card stats-card">
+        <h2 class="card-title">STATISTICS</h2>
+        <div class="stats-grid">
+          <div class="stat-item"><span id="statGamesPlayed" class="stat-value">0</span><span class="stat-label">Played</span></div>
+          <div class="stat-item"><span id="statWinPct" class="stat-value">0%</span><span class="stat-label">Win %</span></div>
+          <div class="stat-item"><span id="statCurrentStreak" class="stat-value">0</span><span class="stat-label">Streak</span></div>
+          <div class="stat-item"><span id="statBestStreak" class="stat-value">0</span><span class="stat-label">Best Streak</span></div>
+          <div class="stat-item"><span id="statAvgGuesses" class="stat-value">0</span><span class="stat-label">Avg Guesses</span></div>
+          <div class="stat-item"><span id="statWins" class="stat-value">0</span><span class="stat-label">Wins</span></div>
+          <div class="stat-item"><span id="statLosses" class="stat-value">0</span><span class="stat-label">Losses</span></div>
+          <div class="stat-item"><span id="statFastest" class="stat-value">--</span><span class="stat-label">Fastest</span></div>
+          <div class="stat-item"><span id="statLongest" class="stat-value">--</span><span class="stat-label">Longest</span></div>
+        </div>
+      </div>
+
+      <div class="glass-card achievements-card">
+        <h2 class="card-title">ACHIEVEMENTS</h2>
+        <div id="achievementsGrid" class="achievements-grid"></div>
+      </div>
+
+      <div class="glass-card feed-card">
+        <h2 class="card-title">BRAIN ROT FEEDBACK</h2>
+        <div id="feedbackHero" class="feedback-hero feedback-hero--neutral">
+          <span id="feedbackHeroIcon" class="feedback-hero-icon">🧠</span>
+          <p id="feedbackHeroText" class="feedback-hero-text">Make a guess to see how you're doing.</p>
+        </div>
+        <ul id="feedList" class="feed-list"></ul>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- ============================= END OVERLAY ============================= -->
+<div id="endOverlay" class="end-overlay">
+  <div class="end-card glass-card">
+    <h2 class="end-title"></h2>
+    <p class="end-sub"></p>
+    <div class="end-word-row">WORD: <span class="end-word"></span></div>
+    <div class="end-actions">
+      <button id="shareBtn" class="primary-btn">📋 SHARE RESULT</button>
+      <button id="playAgainBtn" class="primary-btn primary-btn--alt">🎲 PLAY AGAIN</button>
+    </div>
+    <button id="closeEndBtn" class="ghost-btn">Close</button>
+  </div>
+</div>
+
+<!-- ============================= RULES MODAL ============================= -->
+<div id="rulesModal" class="rules-modal">
+  <div class="rules-modal-card glass-card">
+    <h2 class="card-title">HOW TO PLAY</h2>
+    <p>There's a secret 5-letter <strong>BRAINROTLE</strong> word hiding on this page — you won't see it anywhere. Your job is to guess it in 6 tries.</p>
+    <p>Type using your keyboard or click the on-screen keys below the board, then press ENTER. Each guess must be a real 5-letter word.</p>
+    <p>After each guess, the tiles change color to show how close you were — use those colors to figure out the word.</p>
+    <ul class="rules-list">
+      <li><span class="legend-swatch legend-swatch--correct"></span> Green: right letter, right spot</li>
+      <li><span class="legend-swatch legend-swatch--present"></span> Yellow: right letter, wrong spot</li>
+      <li><span class="legend-swatch legend-swatch--absent"></span> Gray: letter's not in the word</li>
+    </ul>
+    <p><strong>Daily Mode</strong> gives everyone the same word each day.<br />
+       <strong>Infinite Mode</strong> gives you a fresh random word anytime.</p>
+    <p>Climb the Brain Rot Meter from Normie all the way to Skibidi God, and unlock achievements as you go.</p>
+    <button id="closeRulesBtn" class="primary-btn">GOT IT</button>
+  </div>
+</div>
+
+<!-- ============================= ACHIEVEMENT POPUP ============================= -->
+<div id="achievementPopup" class="achievement-popup">
+  <span class="achievement-popup-icon">🏆</span>
+  <div>
+    <div class="achievement-popup-label">ACHIEVEMENT UNLOCKED</div>
+    <div class="achievement-popup-name"></div>
+    <div class="achievement-popup-desc"></div>
+  </div>
+</div>
+
+<script src="js/words.js"></script>
+<script src="js/messages.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/brain.js"></script>
+<script src="js/keyboard.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/achievements.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/app.js"></script>
+<script>
+  // Register the service worker so BrainRotle can be installed to a phone's
+  // home screen and played offline. Skipped automatically on file:// (no
+  // service worker support there) so double-clicking index.html still works.
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
